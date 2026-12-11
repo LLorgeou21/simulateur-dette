@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulateur de dette publique · Dette : ni panique, ni slogans</title>
-<meta name="description" content="Testez vos propres scénarios : comment l'effort budgétaire, le multiplicateur keynésien, l'investissement et les marchés font bouger la dette publique française d'ici 2036.">
+<meta name="description" content="Testez vos propres scénarios : comment l'effort budgétaire, le multiplicateur keynésien, l'investissement, la BCE et les marchés font bouger la dette publique française d'ici 2036.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;700&display=swap" rel="stylesheet">
@@ -17,12 +17,23 @@
   <p class="lead">Choisissez un scénario type, puis bougez les curseurs&nbsp;: la dette / PIB se recalcule en direct. C'est le modèle des scénarios du post sur le multiplicateur keynésien.</p>
 </header>
 
+<nav class="tabs" role="tablist" aria-label="Sections du simulateur">
+  <button role="tab" data-tab="explorer">Explorer</button>
+  <button role="tab" data-tab="avance">Tous les réglages</button>
+  <button role="tab" data-tab="comparer">Comparer</button>
+  <button role="tab" data-tab="objectif">Objectif</button>
+  <button role="tab" data-tab="comment">Comment ça marche</button>
+</nav>
+
 <div class="mini" id="mini" aria-live="polite"></div>
 
 <main class="layout">
   <section class="results" aria-label="Résultats">
     <div class="chart-wrap">
-      <div class="chart-title">Dette / PIB, en %</div>
+      <div class="chart-head">
+        <span class="chart-title">Dette / PIB, en %</span>
+        <label class="check"><input type="checkbox" id="band"> Incertitude sur k (±30 %)</label>
+      </div>
       <div id="chart"></div>
       <div class="legend" id="legend"></div>
     </div>
@@ -34,25 +45,64 @@
     <div id="table" class="table-wrap" hidden></div>
   </section>
 
-  <section class="controls" aria-label="Réglages">
-    <div class="presets-title">Scénarios types</div>
-    <div class="presets" id="presets"></div>
-    <div id="groups"></div>
+  <section class="panels">
+    <!-- Explorer : scénarios types + réglages principaux -->
+    <div class="panel" id="p-explorer" role="tabpanel">
+      <div class="sub">Scénarios types</div>
+      <div class="presets" id="presets"></div>
+      <div id="g-explorer"></div>
+      <p class="more">Tous les paramètres (point de départ, marchés, BCE, événements…) sont dans <a href="#avance" data-goto="avance">Tous les réglages</a>.</p>
+    </div>
+
+    <!-- Tous les réglages, par catégorie -->
+    <div class="panel" id="p-avance" role="tabpanel" hidden>
+      <div id="g-avance"></div>
+    </div>
+
+    <!-- Comparer deux scénarios -->
+    <div class="panel" id="p-comparer" role="tabpanel" hidden>
+      <div class="sub">Comparer deux scénarios</div>
+      <p class="txt">Gardez le scénario actuel comme <b>scénario A</b>, puis changez les réglages (dans Explorer ou Tous les réglages) pour construire un <b>scénario B</b>. Les deux courbes s'affichent ensemble.</p>
+      <div class="actions">
+        <button type="button" id="save-a">Garder le scénario actuel comme A</button>
+        <button type="button" id="swap-a" disabled>Revenir au scénario A</button>
+        <button type="button" id="clear-a" disabled>Effacer A</button>
+      </div>
+      <div id="compare" class="table-wrap"></div>
+    </div>
+
+    <!-- Objectif : quel effort pour atteindre une cible ? -->
+    <div class="panel" id="p-objectif" role="tabpanel" hidden>
+      <div class="sub">Objectif</div>
+      <p class="txt">Quel effort annuel faut-il pour que la dette ne dépasse pas une cible à la fin de la période&nbsp;? Les autres réglages restent ceux de votre scénario.</p>
+      <div class="ctrl">
+        <div class="ctrl-head"><label for="cible">Dette visée en <span id="cible-an"></span></label><span class="val" id="cible-v"></span></div>
+        <input type="range" id="cible" min="80" max="180" step="1" value="130">
+      </div>
+      <div class="goal" id="goal"></div>
+    </div>
+
+    <!-- Explications -->
+    <div class="panel" id="p-comment" role="tabpanel" hidden>
+      <div class="how">
+        <h2>Comment ça marche</h2>
+        <p><b>Le principe.</b> Réduire le déficit de 1&nbsp;€ fait perdre du PIB&nbsp;: c'est le multiplicateur keynésien, k. Ce PIB perdu coûte deux fois&nbsp;: il rapporte moins d'impôts (environ la moitié du PIB perdu) et il rend la dette plus lourde par rapport au PIB.</p>
+        <p><b>Deux seuils.</b> La première année, la dette / PIB baisse seulement si k est sous 0,6 environ (1 divisé par la dette plus 0,5). Ensuite, le PIB perdu ne revient pas, les impôts perdus non plus&nbsp;: chaque année, 1&nbsp;€ économisé rapporte 1&nbsp;€ moins la moitié de k. Tenu dans la durée, l'effort finit donc par faire baisser la dette tant que k reste sous 2.</p>
+        <p><b>Le k du plan</b> se calcule à partir de ce que vous réduisez et de l'état de l'économie, avec les valeurs d'une méta-analyse de 98 études (Gechert et Rannenberg, 2018). Il augmente si l'effort est rapide, baisse si la BCE compense. Chaque marche d'effort garde le k de l'année où elle est posée&nbsp;: une marche posée en pleine crise coûte plus cher.</p>
+        <p><b>Chaque marche d'effort</b> pèse sur le PIB à 60&nbsp;% la 1<sup>re</sup> année, 90&nbsp;% la 2<sup>e</sup>, puis 100&nbsp;% pour toujours. Si l'on revient sur l'effort, l'économie disparaît mais la perte de PIB reste, en tout ou en partie (réglable).</p>
+        <p><b>L'investissement</b> ajoute du PIB, qui rapporte des impôts. Les infrastructures montent jusqu'à leur plein effet puis plafonnent&nbsp;; la recherche continue de rapporter&nbsp;; les dépenses courantes ont un effet faible et sans accumulation.</p>
+        <p><b>Les taux</b> sont la somme d'un taux de la zone euro (piloté par la BCE) et d'un écart propre à la France. Cet écart réagit à la dette, au déficit, à la confiance ou à la défiance des marchés, et à l'abandon du plan. Le filet de la BCE le plafonne si le plan est tenu. La hausse se transmet progressivement, selon la durée moyenne de la dette.</p>
+        <p><b>Les événements</b>&nbsp;: une crise datée fait perdre du PIB (avec un rebond partiel) et rend k plus élevé pendant qu'elle dure&nbsp;; la rigueur des pays voisins fait perdre des exportations&nbsp;; une reprise ajoute de la croissance à partir de l'année choisie.</p>
+        <p><b>La fourchette</b> montre le résultat avec des k 30&nbsp;% plus bas et 30&nbsp;% plus hauts&nbsp;: les k sont incertains, surtout par type de dépense.</p>
+        <p><b>Les limites.</b> Ce sont des scénarios illustratifs, pas des prévisions. La perte de PIB est supposée durable, comme dans les études sur l'Europe après 2010. Les réactions de la BCE, des voisins et des marchés sont stylisées. Le modèle ignore l'inflation induite, les réformes et les chocs extérieurs non listés.</p>
+        <p><b>Sources.</b> Gechert &amp; Rannenberg (2018)&nbsp;; Auerbach &amp; Gorodnichenko (2012)&nbsp;; House, Proebsting &amp; Tesar (2020)&nbsp;; Jordà &amp; Taylor (2016)&nbsp;; Fatás &amp; Summers (2018)&nbsp;; Abiad, Furceri &amp; Topalova (2016)&nbsp;; Antolin-Diaz &amp; Surico (2025)&nbsp;; Insee, PLF 2027, Banque de France, BCE, OCDE. Calculs&nbsp;: les nôtres.</p>
+      </div>
+    </div>
   </section>
 </main>
 
-<section class="how">
-  <h2>Comment ça marche</h2>
-  <p><b>Le principe.</b> Réduire le déficit de 1&nbsp;€ fait perdre du PIB&nbsp;: c'est le multiplicateur keynésien, k. Ce PIB perdu coûte deux fois&nbsp;: il rapporte moins d'impôts (environ la moitié du PIB perdu) et il rend la dette plus lourde par rapport au PIB.</p>
-  <p><b>Deux seuils.</b> La première année, la dette / PIB baisse seulement si k est sous 0,6 environ (1 divisé par la dette plus 0,5). Ensuite, le PIB perdu ne revient pas, les impôts perdus non plus&nbsp;: chaque année, 1&nbsp;€ économisé rapporte 1&nbsp;€ moins la moitié de k. Tenu dans la durée, l'effort finit donc par faire baisser la dette tant que k reste sous 2.</p>
-  <p><b>Le k du plan</b> se calcule à partir de ce que vous réduisez et de l'état de l'économie, avec les valeurs d'une méta-analyse de 98 études (Gechert et Rannenberg, 2018). Il augmente si l'effort est rapide.</p>
-  <p><b>Chaque marche d'effort</b> pèse sur le PIB à 60&nbsp;% la 1<sup>re</sup> année, 90&nbsp;% la 2<sup>e</sup>, puis 100&nbsp;% pour toujours. L'investissement fait l'inverse&nbsp;: il ajoute du PIB, qui monte jusqu'à son plein effet, et rapporte des impôts. Les taux suivent la dette, la confiance ou la défiance des marchés, avec un délai qui dépend de la durée moyenne de la dette.</p>
-  <p><b>Les limites.</b> Ce sont des scénarios illustratifs, pas des prévisions. Les k sont incertains, surtout par type de dépense. La perte de PIB est supposée durable, comme dans les études sur l'Europe après 2010. Le modèle ignore les effets de second tour (inflation, réaction de la BCE, réformes, chocs extérieurs).</p>
-  <p><b>Sources.</b> Gechert &amp; Rannenberg (2018)&nbsp;; Auerbach &amp; Gorodnichenko (2012)&nbsp;; House, Proebsting &amp; Tesar (2020)&nbsp;; Jordà &amp; Taylor (2016)&nbsp;; Fatás &amp; Summers (2018)&nbsp;; Abiad, Furceri &amp; Topalova (2016)&nbsp;; Antolin-Diaz &amp; Surico (2025)&nbsp;; Insee, PLF 2027, Banque de France, OCDE. Calculs&nbsp;: les nôtres.</p>
-</section>
-
 <footer class="foot">
-  <span>Modèle et code ouverts&nbsp;: voir le dépôt GitHub de ce site.</span>
+  <span>Modèle et code ouverts&nbsp;: <a href="https://github.com/LLorgeou21/simulateur-dette">github.com/LLorgeou21/simulateur-dette</a></span>
   <button type="button" id="reset">Réinitialiser</button>
 </footer>
 
