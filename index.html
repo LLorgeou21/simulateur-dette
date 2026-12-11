@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de dette publique · Dette : ni panique, ni slogans</title>
+<meta name="description" content="Testez vos propres scénarios : comment l'effort budgétaire, le multiplicateur keynésien, l'investissement et les marchés font bouger la dette publique française d'ici 2036.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="kicker"><span>DETTE&nbsp;: NI PANIQUE, NI SLOGANS</span><span>SIMULATEUR</span></div>
+  <h1>Et vous, <span class="accent">comment réduiriez-vous le déficit&nbsp;?</span></h1>
+  <p class="lead">Choisissez un scénario type, puis bougez les curseurs&nbsp;: la dette / PIB se recalcule en direct. C'est le modèle des scénarios du post sur le multiplicateur keynésien.</p>
+</header>
+
+<div class="mini" id="mini" aria-live="polite"></div>
+
+<main class="layout">
+  <section class="results" aria-label="Résultats">
+    <div class="chart-wrap">
+      <div class="chart-title">Dette / PIB, en %</div>
+      <div id="chart"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="actions">
+      <button type="button" id="share">Copier le lien de ce scénario</button>
+      <button type="button" id="table-toggle" aria-expanded="false">Voir les chiffres</button>
+    </div>
+    <div id="table" class="table-wrap" hidden></div>
+  </section>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="presets-title">Scénarios types</div>
+    <div class="presets" id="presets"></div>
+    <div id="groups"></div>
+  </section>
+</main>
+
+<section class="how">
+  <h2>Comment ça marche</h2>
+  <p><b>Le principe.</b> Réduire le déficit de 1&nbsp;€ fait perdre du PIB&nbsp;: c'est le multiplicateur keynésien, k. Ce PIB perdu coûte deux fois&nbsp;: il rapporte moins d'impôts (environ la moitié du PIB perdu) et il rend la dette plus lourde par rapport au PIB.</p>
+  <p><b>Deux seuils.</b> La première année, la dette / PIB baisse seulement si k est sous 0,6 environ (1 divisé par la dette plus 0,5). Ensuite, le PIB perdu ne revient pas, les impôts perdus non plus&nbsp;: chaque année, 1&nbsp;€ économisé rapporte 1&nbsp;€ moins la moitié de k. Tenu dans la durée, l'effort finit donc par faire baisser la dette tant que k reste sous 2.</p>
+  <p><b>Le k du plan</b> se calcule à partir de ce que vous réduisez et de l'état de l'économie, avec les valeurs d'une méta-analyse de 98 études (Gechert et Rannenberg, 2018). Il augmente si l'effort est rapide.</p>
+  <p><b>Chaque marche d'effort</b> pèse sur le PIB à 60&nbsp;% la 1<sup>re</sup> année, 90&nbsp;% la 2<sup>e</sup>, puis 100&nbsp;% pour toujours. L'investissement fait l'inverse&nbsp;: il ajoute du PIB, qui monte jusqu'à son plein effet, et rapporte des impôts. Les taux suivent la dette, la confiance ou la défiance des marchés, avec un délai qui dépend de la durée moyenne de la dette.</p>
+  <p><b>Les limites.</b> Ce sont des scénarios illustratifs, pas des prévisions. Les k sont incertains, surtout par type de dépense. La perte de PIB est supposée durable, comme dans les études sur l'Europe après 2010. Le modèle ignore les effets de second tour (inflation, réaction de la BCE, réformes, chocs extérieurs).</p>
+  <p><b>Sources.</b> Gechert &amp; Rannenberg (2018)&nbsp;; Auerbach &amp; Gorodnichenko (2012)&nbsp;; House, Proebsting &amp; Tesar (2020)&nbsp;; Jordà &amp; Taylor (2016)&nbsp;; Fatás &amp; Summers (2018)&nbsp;; Abiad, Furceri &amp; Topalova (2016)&nbsp;; Antolin-Diaz &amp; Surico (2025)&nbsp;; Insee, PLF 2027, Banque de France, OCDE. Calculs&nbsp;: les nôtres.</p>
+</section>
+
+<footer class="foot">
+  <span>Modèle et code ouverts&nbsp;: voir le dépôt GitHub de ce site.</span>
+  <button type="button" id="reset">Réinitialiser</button>
+</footer>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
